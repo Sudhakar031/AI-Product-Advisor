@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hireko.ai Product Advisor</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d9dee7;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --accent: #e8f5f3;
+      --warn: #fff7ed;
+      --shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand strong {
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .brand span,
+    .last-updated {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 22px 34px;
+      display: grid;
+      grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    aside,
+    .advisor {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    aside {
+      padding: 16px;
+      align-self: start;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .intro {
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .source-list,
+    .capability-list,
+    .quick-prompts,
+    .webhook-config {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .capability {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #fbfcfd;
+    }
+
+    .capability strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .quick-prompts {
+      grid-template-columns: 1fr;
+    }
+
+    .suggestion-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .suggestion-btn:hover {
+      border-color: var(--brand);
+      background: var(--accent);
+    }
+
+    .source {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #fbfcfd;
+    }
+
+    .source strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .webhook-config input {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      width: 100%;
+      color: var(--ink);
+    }
+
+    .webhook-config button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .webhook-config button:hover {
+      border-color: var(--brand);
+      background: var(--accent);
+    }
+
+    .helper-text {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .advisor {
+      min-height: 690px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .advisor-head {
+      padding: 22px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 9px 10px;
+      color: var(--ink);
+      min-width: 170px;
+    }
+
+    .chat-window {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%);
+    }
+
+    .message-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.assistant {
+      justify-content: flex-start;
+    }
+
+    .message {
+      max-width: min(680px, 88%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .message.user {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .message.assistant {
+      background: #fff;
+      color: #263241;
+    }
+
+    .message.thinking {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .composer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      background: var(--panel);
+    }
+
+    .composer textarea {
+      min-height: 48px;
+      max-height: 130px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      line-height: 1.45;
+    }
+
+    .send-btn {
+      border: 0;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      padding: 0 18px;
+      cursor: pointer;
+      min-width: 112px;
+      font-weight: 650;
+    }
+
+    .send-btn:hover {
+      background: var(--brand-dark);
+    }
+
+    .send-btn:disabled {
+      background: #98a2b3;
+      cursor: not-allowed;
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border: 1px solid #fed7aa;
+      background: var(--warn);
+      border-radius: 8px;
+      color: #7c2d12;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .advisor-head,
+      .composer {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .send-btn {
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <strong>Hireko.ai Product Advisor</strong>
+        <span>Internal strategic assistant prototype</span>
+      </div>
+      <div class="last-updated">Knowledge base: internship research synthesis</div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <h2>Advisor capabilities</h2>
+      <div class="capability-list">
+        <div class="capability"><strong>Ask anything</strong>Type natural questions like a chatbot, not only fixed prompts.</div>
+        <div class="capability"><strong>Strategic answers</strong>Get recommendations, evidence, and next actions.</div>
+        <div class="capability"><strong>Competitor context</strong>Compare Hireko.ai with HireVue, Talview, Spark Hire, Recruit41, Coderbyte, and Interviewing.io.</div>
+      </div>
+
+      <h2>Quick starters</h2>
+      <p class="helper-text">Optional examples only. The main interaction is the chat box.</p>
+      <div class="quick-prompts">
+        <button class="suggestion-btn" type="button">Explain the product advisor idea simply</button>
+        <button class="suggestion-btn" type="button">Why should Hireko.ai build this?</button>
+        <button class="suggestion-btn" type="button">Summarize all competitors</button>
+        <button class="suggestion-btn" type="button">What should be the first MVP feature?</button>
+      </div>
+
+      <h2>Evidence sources</h2>
+      <div class="source-list">
+        <div class="source"><strong>Competitor matrix</strong>Talview, HireVue, Interviewing.io, Spark Hire, Recruit41, and Coderbyte.</div>
+        <div class="source"><strong>Market trend notes</strong>Signals from AI recruiting, assessment, interview, sourcing, and scheduling categories.</div>
+        <div class="source"><strong>Product gap analysis</strong>Hireko strengths, missing capabilities, and roadmap opportunities.</div>
+      </div>
+
+      <h2>n8n webhook</h2>
+      <div class="webhook-config">
+        <input id="webhookUrl" type="url" placeholder="http://localhost:5678/webhook/product-advisor-chat">
+        <button id="saveWebhook" type="button">Save webhook URL</button>
+        <p class="helper-text">Optional. Leave blank to use the built-in demo logic. Add your n8n webhook URL to send chat questions through n8n.</p>
+      </div>
+    </aside>
+
+    <section class="advisor">
+      <div class="advisor-head">
+        <div>
+          <h1>Ask the AI Product Advisor</h1>
+          <p class="intro">Type any natural question, like ChatGPT. The advisor will use the Hireko.ai research synthesis to respond conversationally.</p>
+        </div>
+        <div class="controls">
+          <select id="audience">
+            <option>Leadership</option>
+            <option>Product</option>
+            <option>Sales</option>
+            <option>Marketing</option>
+            <option>Engineering</option>
+          </select>
+          <select id="competitor">
+            <option>Any competitor</option>
+            <option>HireVue</option>
+            <option>Talview</option>
+            <option>Interviewing.io</option>
+            <option>Spark Hire</option>
+            <option>Recruit41</option>
+            <option>Coderbyte</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chat-window" id="chatWindow" aria-live="polite"></div>
+
+      <form class="composer" id="chatForm">
+        <textarea id="chatInput" aria-label="Ask the product advisor" placeholder="Message the advisor... Ask about competitors, roadmap, sales positioning, market trends, or how to explain the project."></textarea>
+        <button class="send-btn" id="sendBtn" type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const research = {
+      competitors: {
+        HireVue: {
+          segment: "video interviewing and game-based skill assessments",
+          strengths: ["game-based skill assessments", "structured interview workflows", "assessment depth", "strong enterprise buyer familiarity"],
+          weaknesses: ["can feel heavy for teams seeking speed", "may increase candidate pressure if not designed carefully", "less focused on candidate guidance inside the workflow"],
+          position: "Hireko.ai should position itself as the more guided and adaptive AI recruiting experience, while learning from HireVue's strength in practical skill validation."
+        },
+        Talview: {
+          segment: "remote hiring integrity, proctoring, and identity verification",
+          strengths: ["facial recognition", "voice recognition", "multi-layer candidate verification", "anti-cheat proctoring"],
+          weaknesses: ["trust features can feel invasive if poorly explained", "candidate experience may suffer without transparent consent and guidance", "less differentiated around sourcing"],
+          position: "Hireko.ai should position itself as a trustworthy remote hiring platform that pairs integrity checks with clear candidate communication."
+        },
+        "Interviewing.io": {
+          segment: "anonymous technical interviewing and bias reduction",
+          strengths: ["anonymous interview mode", "skill-first evaluation", "reduced reliance on candidate background", "strong diversity and fairness narrative"],
+          weaknesses: ["anonymity is strongest for certain interview types", "less complete as an end-to-end recruiting platform", "may require process change for hiring teams"],
+          position: "Hireko.ai can differentiate with fairness-aware workflows, especially anonymous or skill-first evaluation for teams focused on diversity."
+        },
+        "Spark Hire": {
+          segment: "video interviewing and scheduling convenience",
+          strengths: ["candidate self-scheduling", "automatic time zone sync", "reduced recruiter coordination", "simple interview logistics"],
+          weaknesses: ["scheduling is a workflow feature rather than a full intelligence layer", "less differentiated in deep assessment and sourcing", "may not solve strategic product questions"],
+          position: "Hireko.ai should remove basic candidate and recruiter friction, especially self-scheduling and time zone confusion."
+        },
+        Recruit41: {
+          segment: "AI-powered candidate sourcing",
+          strengths: ["automatic candidate discovery", "role-to-candidate matching", "top-of-funnel expansion", "end-to-end recruiting potential"],
+          weaknesses: ["sourcing quality depends on data access and matching accuracy", "requires careful outreach and consent workflows", "less focused on structured interviews"],
+          position: "Hireko.ai can expand from evaluation toward end-to-end hiring intelligence by adding sourcing recommendations and candidate fit scoring."
+        },
+        Coderbyte: {
+          segment: "coding assessments and technical screening",
+          strengths: ["coding tests", "role-specific technical challenges", "automated scoring", "developer skill validation"],
+          weaknesses: ["technical focus is narrower than general recruiting", "assessment libraries can become commoditized", "candidate experience depends on test design"],
+          position: "Hireko.ai can support technical hiring by adding coding assessments while keeping the broader recruiting workflow guided and evidence-backed."
+        }
+      },
+      standards: [
+        "AI-assisted screening with explainable rationale",
+        "candidate communication and scheduling automation",
+        "structured interview guides and evaluation rubrics",
+        "ATS and HRIS integrations",
+        "analytics for funnel conversion, quality, and bias monitoring",
+        "identity verification and remote assessment integrity",
+        "skill-based assessments for role-specific validation"
+      ],
+      trends: [
+        "Recruiting copilots are moving from task automation toward decision support.",
+        "Buyers are asking for fairness, explainability, and auditability.",
+        "Remote hiring requires stronger protection against cheating, proxy candidates, and deepfakes.",
+        "AI sourcing, screening, interviewing, and analytics are converging into unified talent intelligence.",
+        "Candidate experience is becoming a product differentiator, especially for first-time users."
+      ],
+      advantages: [
+        "Research-backed differentiation across competitor, market, and product gap analysis.",
+        "Cross-functional usefulness for leadership, product, sales, marketing, and engineering.",
+        "Speed of insight compared with waiting for static competitor reports.",
+        "Ability to become a strategic advisor instead of a narrow recruiting point solution."
+      ],
+      roadmap: [
+        "Game-based skill assessments inspired by HireVue.",
+        "Anti-cheat proctoring and identity verification inspired by Talview.",
+        "Candidate self-scheduling with automatic time zone sync inspired by Spark Hire.",
+        "AI-powered candidate sourcing inspired by Recruit41.",
+        "Anonymous interview mode inspired by Interviewing.io.",
+        "AI assistant for candidate guidance as an original Hireko.ai feature.",
+        "Coding assessment support for technical roles inspired by Coderbyte."
+      ]
+    };
+
+    const chatWindow = document.getElementById("chatWindow");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const audience = document.getElementById("audience");
+    const competitor = document.getElementById("competitor");
+    const webhookUrl = document.getElementById("webhookUrl");
+    const saveWebhook = document.getElementById("saveWebhook");
+    const history = [];
+
+    webhookUrl.value = localStorage.getItem("hirekoAdvisorWebhookUrl") || "";
+
+    function inferCompetitor(message, selectedCompetitor) {
+      if (selectedCompetitor && selectedCompetitor !== "Any competitor") {
+        return selectedCompetitor;
+      }
+
+      const lowerMessage = message.toLowerCase();
+      return Object.keys(research.competitors).find((name) =>
+        lowerMessage.includes(name.toLowerCase())
+      ) || "HireVue";
+    }
+
+    function bulletList(items) {
+      return items.map((item) => `- ${item}`).join("\n");
+    }
+
+    function competitorSummary() {
+      return Object.entries(research.competitors)
+        .map(([name, data]) => `- ${name}: strongest in ${data.segment}. Key strengths: ${data.strengths.slice(0, 2).join(", ")}.`)
+        .join("\n");
+    }
+
+    function detectTone(question) {
+      if (question.includes("simple") || question.includes("explain") || question.includes("presentation")) {
+        return "plain";
+      }
+
+      if (question.includes("sales") || question.includes("pitch") || question.includes("position")) {
+        return "sales";
+      }
+
+      if (question.includes("technical") || question.includes("implementation") || question.includes("code") || question.includes("workflow")) {
+        return "technical";
+      }
+
+      return "strategic";
+    }
+
+    function formatReply({ audience, recommendation, evidence, nextActions, competitorName, opener = "" }) {
+      const intro = opener ? `${opener}\n\n` : "";
+      return {
+        competitorFocus: competitorName,
+        reply:
+          `${intro}For ${audience.toLowerCase()}, my recommendation is: ${recommendation}\n\n` +
+          `Evidence I used:\n${bulletList(evidence)}\n\n` +
+          `Suggested next actions:\n${bulletList(nextActions)}\n\n` +
+          `Competitor focus: ${competitorName}\nConfidence: medium, based on the seeded internship research synthesis.`
+      };
+    }
+
+    function buildAdvisorReply(message, selectedAudience, selectedCompetitor) {
+      const question = message.toLowerCase();
+      const competitorName = inferCompetitor(message, selectedCompetitor);
+      const competitorData = research.competitors[competitorName];
+      const tone = detectTone(question);
+
+      let recommendation = competitorData.position;
+      let nextActions = [
+        `Compare Hireko.ai directly against ${competitorName}.`,
+        "Translate the comparison into a sales or product battlecard.",
+        "Validate the opportunity with customer or recruiter feedback."
+      ];
+      let evidence = [
+        `${competitorName} is strongest in ${competitorData.segment}.`,
+        `Observed strengths: ${competitorData.strengths.join(", ")}.`,
+        `Potential gaps: ${competitorData.weaknesses.join(", ")}.`
+      ];
+      let opener = "";
+
+      if (question.includes("hello") || question.includes("hi ") || question === "hi" || question === "hey") {
+        return {
+          competitorFocus: competitorName,
+          reply: "Hi, I am ready. Ask me anything about Hireko.ai's competitors, roadmap, sales positioning, AI recruiting trends, or how to explain this project to your team."
+        };
+      }
+
+      if (question.includes("what is this") || question.includes("explain") || question.includes("about this") || question.includes("product advisor idea")) {
+        recommendation = "This is an internal AI Product Advisor for Hireko.ai. It acts like a strategic assistant that turns competitor research, market trends, and product gap analysis into quick recommendations.";
+        evidence = [
+          "The project uses research from HireVue, Talview, Interviewing.io, Spark Hire, Recruit41, and Coderbyte.",
+          "The advisor can support leadership, product, sales, marketing, and engineering with the same knowledge base.",
+          "The goal is to move from static reports to interactive, evidence-backed decision support."
+        ];
+        nextActions = [
+          "Use it to answer competitor comparison questions.",
+          "Use it to identify roadmap opportunities.",
+          "Use it to prepare sales positioning and internal strategy discussions."
+        ];
+        opener = tone === "plain" ? "In simple words: this is like ChatGPT for Hireko.ai's product and competitor research." : "";
+      } else if (question.includes("why") && (question.includes("build") || question.includes("need") || question.includes("important"))) {
+        recommendation = "Hireko.ai should build this because it makes competitor and product research reusable, faster, and easier for every team to access.";
+        evidence = [
+          "Leadership can ask strategic questions without waiting for a new report.",
+          "Sales can get competitor positioning quickly before calls.",
+          "Product can identify which capabilities are becoming market standards."
+        ];
+        nextActions = [
+          "Start with the highest-frequency questions from sales and product.",
+          "Add citations and confidence scores for trust.",
+          "Connect the advisor to updated research sources over time."
+        ];
+      } else if (question.includes("summarize") || question.includes("summary") || question.includes("all competitors") || question.includes("competitors")) {
+        recommendation = "Hireko.ai should view the competitive landscape as six capability clusters: assessments, verification, anonymous interviewing, scheduling, sourcing, and technical screening.";
+        evidence = [competitorSummary()];
+        nextActions = [
+          "Use HireVue as the assessment benchmark.",
+          "Use Talview as the trust and verification benchmark.",
+          "Use Spark Hire, Recruit41, Interviewing.io, and Coderbyte to identify workflow expansion opportunities."
+        ];
+      } else if (question.includes("mvp") || question.includes("first feature") || question.includes("start first") || question.includes("priority")) {
+        recommendation = "The first MVP feature should be the AI assistant for candidate guidance, because it is original to Hireko.ai and improves the user experience immediately.";
+        evidence = [
+          "Your platform exploration found first-time users may need more in-platform help.",
+          "Candidate guidance reduces confusion and drop-offs.",
+          "It differentiates Hireko.ai without requiring the full complexity of sourcing or proctoring first."
+        ];
+        nextActions = [
+          "Prototype the assistant on onboarding, profile setup, and interview completion.",
+          "Track where candidates ask for help or abandon the flow.",
+          "Use those insights to improve product UX and support content."
+        ];
+      } else if (question.includes("advantage") || question.includes("differentiate")) {
+        recommendation = "Hireko.ai's strongest advantage is the ability to become a strategic intelligence layer for recruiting teams, not just another interview or assessment tool.";
+        nextActions = research.advantages;
+        evidence = research.advantages.slice(0, 3);
+      } else if (question.includes("feature") || question.includes("roadmap") || question.includes("next") || question.includes("build")) {
+        recommendation = "Hireko.ai should prioritize features that improve trust, candidate experience, skill validation, and end-to-end hiring coverage.";
+        nextActions = research.roadmap;
+        evidence = research.standards.slice(0, 5);
+      } else if (question.includes("standard") || question.includes("capabilit")) {
+        recommendation = "The market is moving toward AI screening, scheduling automation, structured evaluation, identity verification, analytics, and ATS-connected workflows as standard expectations.";
+        nextActions = research.standards;
+        evidence = research.trends.slice(0, 3);
+      } else if (question.includes("enterprise")) {
+        recommendation = "For enterprise recruiting, HireVue and Talview appear strongest among the explored platforms because they address assessment maturity, remote hiring trust, and governance.";
+        nextActions = [
+          "Prioritize identity verification, audit trails, and explainable scoring.",
+          "Position Hireko.ai as an intelligence layer that complements existing ATS workflows.",
+          "Build battlecards showing where Hireko.ai wins on guidance, speed, and research-backed recommendations."
+        ];
+        evidence = [
+          "Enterprise buyers value governance, integrations, compliance, candidate authenticity, and measurable workflow impact.",
+          "HireVue signals assessment maturity; Talview signals trust and proctoring depth."
+        ];
+      } else if (question.includes("sales") || question.includes("position") || question.includes("pitch")) {
+        recommendation = competitorData.position;
+        nextActions = [
+          "Lead with the customer pain Hireko.ai solves faster.",
+          `Acknowledge ${competitorName}'s strength in ${competitorData.segment}.`,
+          "Differentiate on guidance, speed, evidence-linked recommendations, and candidate experience.",
+          "Close with a workflow-specific pilot or proof point."
+        ];
+      } else if (question.includes("trend") || question.includes("watch") || question.includes("emerging")) {
+        recommendation = "The most important trend is the shift from isolated recruiting automation toward explainable recruiting intelligence embedded in daily workflows.";
+        nextActions = research.trends;
+        evidence = research.standards.slice(0, 4);
+      } else if (question.includes("how") && (question.includes("implemented") || question.includes("built") || question.includes("made"))) {
+        recommendation = "Explain that the prototype is implemented as a browser-based chat UI with a seeded research knowledge base and rule-based advisor logic. It can also connect to n8n through a webhook.";
+        evidence = [
+          "The HTML/CSS builds the chat interface, message bubbles, controls, and responsive layout.",
+          "The JavaScript stores research data and generates answers based on intent and competitor detection.",
+          "The n8n workflow can receive the same chat payload through a webhook and return advisor replies."
+        ];
+        nextActions = [
+          "Show the HTML file for the UI.",
+          "Show the JavaScript research object and buildAdvisorReply function for the logic.",
+          "Show the n8n workflow JSON if they ask about automation."
+        ];
+      } else if (tone === "technical") {
+        recommendation = "Technically, this prototype is a lightweight front-end assistant that can run by itself or call an n8n webhook for backend automation.";
+        evidence = [
+          "The page keeps chat history in the browser for the current session.",
+          "The advisor detects competitor names and question intent from natural language.",
+          "The webhook option allows the response logic to move into n8n later."
+        ];
+        nextActions = [
+          "Connect the n8n webhook for backend execution.",
+          "Replace the rule-based logic with an LLM node when credentials are available.",
+          "Move research into Google Sheets, Airtable, or a database for easier updates."
+        ];
+      } else {
+        opener = "I can answer that from the Hireko.ai product-advisor lens. Since this is a prototype, I am grounding the answer in the seeded research rather than live internet data.";
+      }
+
+      return formatReply({
+        audience: selectedAudience,
+        recommendation,
+        evidence,
+        nextActions,
+        competitorName,
+        opener
+      });
+    }
+
+    function addMessage(role, content, options = {}) {
+      const row = document.createElement("div");
+      row.className = `message-row ${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = `message ${role}${options.thinking ? " thinking" : ""}`;
+      bubble.textContent = content;
+
+      row.appendChild(bubble);
+      chatWindow.appendChild(row);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+      return row;
+    }
+
+    function setLoading(isLoading) {
+      sendBtn.disabled = isLoading;
+      sendBtn.textContent = isLoading ? "Thinking..." : "Send";
+      chatInput.disabled = isLoading;
+    }
+
+    async function callN8nAdvisor(message) {
+      const endpoint = webhookUrl.value.trim();
+      if (!endpoint) {
+        return null;
+      }
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          audience: audience.value,
+          competitor: competitor.value,
+          history
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("n8n webhook did not return a successful response.");
+      }
+
+      return response.json();
+    }
+
+    async function sendMessage(message) {
+      const text = message.trim();
+      if (!text) {
+        return;
+      }
+
+      addMessage("user", text);
+      history.push({ role: "user", content: text });
+      chatInput.value = "";
+
+      const thinkingRow = addMessage("assistant", "Thinking through the research...", { thinking: true });
+      setLoading(true);
+
+      try {
+        const data = await callN8nAdvisor(text) || buildAdvisorReply(text, audience.value, competitor.value);
+        thinkingRow.remove();
+        const reply = data.reply || "The advisor returned an empty response.";
+        addMessage("assistant", reply);
+        history.push({ role: "assistant", content: reply });
+
+        const competitorFocus = data.competitorFocus || data.competitor_focus;
+        if (competitorFocus && competitor.value === "Any competitor") {
+          competitor.value = competitorFocus;
+        }
+      } catch (error) {
+        thinkingRow.remove();
+        addMessage("assistant", "I could not reach the n8n webhook. Check the webhook URL, activate the workflow, or leave the webhook field blank to use the built-in demo logic.");
+      } finally {
+        setLoading(false);
+        chatInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(chatInput.value);
+    });
+
+    chatInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll(".suggestion-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        chatInput.value = button.textContent;
+        chatInput.focus();
+      });
+    });
+
+    saveWebhook.addEventListener("click", () => {
+      localStorage.setItem("hirekoAdvisorWebhookUrl", webhookUrl.value.trim());
+      addMessage("assistant", webhookUrl.value.trim() ? "Saved. I will send future questions to your n8n webhook." : "Webhook cleared. I will use the built-in demo logic.");
+    });
+
+    addMessage(
+      "assistant",
+      "Hi, I am Hireko.ai's Product Advisor. You can type naturally, like ChatGPT: ask me to explain the project, compare competitors, suggest roadmap ideas, prepare sales positioning, summarize trends, or help you answer team questions."
+    );
+  </script>
+</body>
+</html>
